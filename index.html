@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulasi Skala pH Air</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background: #1e293b;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+    h1 { font-size: 1.4rem; margin: 0 0 6px; text-align: center; }
+    .subtitle { font-size: 0.85rem; color: #94a3b8; text-align: center; margin-bottom: 20px; line-height: 1.4; }
+
+    .sim-area {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 28px;
+      margin: 20px 0;
+    }
+    .glass-wrap {
+      position: relative;
+      width: 130px;
+      height: 190px;
+      border: 4px solid #cbd5e1;
+      border-top: none;
+      border-radius: 0 0 22px 22px;
+      overflow: hidden;
+      background: rgba(255,255,255,0.05);
+    }
+    .water {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 75%;
+      background: #22c55e;
+      transition: background 0.3s ease;
+    }
+    .ph-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+    }
+
+    .slider-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .slider-label { font-size: 0.75rem; color: #94a3b8; font-weight: 600; }
+    input[type="range"].vertical {
+      writing-mode: bt-lr;
+      -webkit-appearance: slider-vertical;
+      width: 10px;
+      height: 160px;
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+    .presets button {
+      background: #334155;
+      color: #e2e8f0;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .presets button:hover { background: #475569; }
+
+    .info-box {
+      background: #0f172a;
+      border-left: 5px solid #22c55e;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      transition: border-color 0.3s ease;
+    }
+    .info-title { font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
+    .info-desc { font-size: 0.88rem; color: #cbd5e1; line-height: 1.55; margin: 0 0 8px; }
+    .info-examples { font-size: 0.82rem; color: #94a3b8; line-height: 1.45; margin: 0; }
+    .info-examples strong { color: #e2e8f0; }
+
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin: 22px 0 10px;
+    }
+
+    details {
+      background: #0f172a;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+      line-height: 1.55;
+    }
+    summary {
+      font-weight: 600;
+      color: #f8fafc;
+      cursor: pointer;
+    }
+    details p {
+      margin: 8px 0 0;
+    }
+
+    .refs {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid #334155;
+    }
+    .refs h2 {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #94a3b8;
+      margin: 0 0 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .refs ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.78rem;
+      color: #94a3b8;
+      line-height: 1.6;
+    }
+    .refs li {
+      margin-bottom: 6px;
+    }
+    .refs a {
+      color: #38bdf8;
+      text-decoration: none;
+    }
+    .refs a:hover {
+      text-decoration: underline;
+    }
+
+    .signature {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid #334155;
+      text-align: center;
+      font-size: 0.78rem;
+      color: #64748b;
+    }
+    .signature a {
+      color: #38bdf8;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .signature a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Simulasi Skala pH Air</h1>
+    <p class="subtitle">Ubah posisi penggeser untuk mengamati klasifikasi derajat keasaman (pH), karakteristik kimia, contoh cairan sehari-hari, serta implikasinya terhadap kesehatan manusia.</p>
+
+    <div class="sim-area">
+      <div class="glass-wrap">
+        <div class="water" id="water"></div>
+        <div class="ph-overlay" id="phText">7.0</div>
+      </div>
+
+      <div class="slider-wrap">
+        <span class="slider-label">Basa (14)</span>
+        <input type="range" id="phSlider" class="vertical" min="1" max="14" step="0.5" value="7" />
+        <span class="slider-label">Asam (1)</span>
+      </div>
+    </div>
+
+    <div class="presets">
+      <button onclick="setPH(2)">pH 2 (Asam Kuat)</button>
+      <button onclick="setPH(4)">pH 4 (Asam Sedang)</button>
+      <button onclick="setPH(5)">pH 5 (Kopi)</button>
+      <button onclick="setPH(7)">pH 7 (Netral)</button>
+      <button onclick="setPH(8.5)">pH 8.5 (Alkali)</button>
+      <button onclick="setPH(12)">pH 12 (Basa Kuat)</button>
+    </div>
+
+    <div class="info-box" id="infoBox">
+      <div class="info-title" id="infoTitle">Netral (pH 6,5–7,5)</div>
+      <p class="info-desc" id="infoDesc">Konsentrasi ion hidrogen (H⁺) dan ion hidroksida (OH⁻) berada dalam kesetimbangan. Rentang ini memenuhi baku mutu air minum untuk konsumsi harian.</p>
+      <p class="info-examples" id="infoExamples"><strong>Contoh:</strong> Air minum kemasan standar, air sumur/PAM bersih, air suling (murni).</p>
+    </div>
+
+    <div class="section-title">Tahukah Kamu?</div>
+
+    <details>
+      <summary>Jika pH netral adalah 7, mengapa ada air mineral dengan pH 8,5?</summary>
+      <p>Air minum dengan pH 8,5 terbentuk karena keberadaan mineral terlarut bersifat basa—terutama kalsium (Ca²⁺), magnesium (Mg²⁺), dan kalium (K⁺)—baik secara alami dari batuan sumber mata air maupun melalui proses ionisasi. Rentang 6,5–8,5 sendiri masih termasuk dalam standar baku mutu air minum resmi. Bagi individu dengan fungsi ginjal normal, air pH 8,5 aman dikonsumsi dan tetap memberikan hidrasi yang baik beserta tambahan asupan mineral. Namun, bagi pasien penyakit ginjal kronis atau gagal ginjal berat, beban filtrasi mineral tersebut dapat memberatkan kerja ginjal. Dalam kondisi medis ini, dokter umumnya lebih merekomendasikan <strong>air demineral</strong> karena lebih ringan diproses tubuh.</p>
+    </details>
+
+    <details>
+      <summary>Apakah asam lambung akibat kopi (pH 5) bisa dinetralkan dengan air minum pH 8,5?</summary>
+      <p>Secara kimiawi, pencampuran cairan basa ke dalam cairan asam memang menghasilkan reaksi netralisasi ringan. Namun secara klinis, air minum pH 8,5 tidak efektif untuk menetralkan gangguan lambung akibat kopi. Penyebabnya ada dua: pertama, kapasitas penyangga (buffering capacity) air mineral alkali sangat rendah sehingga pH-nya langsung turun begitu bertemu cairan lambung yang jauh lebih asam (pH 1,5–3,5). Kedua, pemicu utama naiknya asam lambung saat minum kopi bukan semata-mata nilai pH 5-nya, melainkan kandungan kafein yang merangsang sekresi asam lambung berlebih sekaligus menurunkan tonus katup kerongkongan (sfingter esofagus bagian bawah).</p>
+    </details>
+
+    <details>
+      <summary>Apa itu air mineral dan air demineral, serta apa perbedaannya?</summary>
+      <p><strong>Air mineral</strong> adalah air minum yang secara alami mengandung mineral anorganik terlarut (seperti kalsium, magnesium, dan natrium) dari sumber mata air atau batuan bawah tanah. Keberadaan mineral inilah yang membuat pH-nya berada di kisaran netral hingga sedikit basa (7,0–8,5) dan rasanya terasa lebih "berisi".</p>
+      <p><strong>Air demineral</strong> adalah air yang telah melalui proses pemurnian intensif (seperti destilasi atau <em>reverse osmosis</em>) untuk menghilangkan hampir seluruh kandungan mineral anorganik dan garam terlarut di dalamnya. Tanpa mineral penyangga, pH air demineral cenderung netral hingga sedikit asam (sekitar 6,0–7,0) karena mudah menyerap karbon dioksida dari udara. Air demineral sangat tepat digunakan untuk kebutuhan laboratorium, keperluan medis tertentu, dan pasien gagal ginjal berat, sedangkan air mineral lazim dipilih untuk hidrasi dan elektrolit harian.</p>
+    </details>
+
+    <details>
+      <summary>Apakah nilai pH menentukan kuat atau lemahnya rasa asam pada makanan?</summary>
+      <p>Tidak selalu. Skala pH mengukur konsentrasi ion hidrogen bebas (H⁺) dalam larutan, sedangkan persepsi rasa asam di lidah juga dipengaruhi oleh total keasaman (titratable acidity) serta jenis asam organiknya. Contohnya, beberapa minuman ringan berkarbonasi memiliki pH yang sangat rendah (sekitar 2,5–3,0), tetapi tidak terasa seasam air jeruk nipis karena kandungan gula yang tinggi menutupi persepsi rasa asamnya di indra pengecap.</p>
+    </details>
+
+    <details>
+      <summary>Mengapa pH air di lingkungan alami atau akuarium dapat berubah sendiri?</summary>
+      <p>Pada perairan terbuka atau akuarium, pH bersifat dinamis karena dipengaruhi oleh siklus karbon dioksida (CO₂). Saat tanaman atau alga melakukan fotosintesis di siang hari, CO₂ terlarut diserap sehingga kadar asam karbonat turun dan pH air naik. Sebaliknya, pada malam hari proses respirasi menghasilkan CO₂ berlebih yang membentuk asam karbonat lemah sehingga pH air cenderung turun. Perubahan inilah yang juga menjelaskan mengapa kestabilan pH sangat penting bagi organisme perairan.</p>
+    </details>
+
+    <div class="refs">
+      <h2>Referensi</h2>
+      <ul>
+        <li>Kementerian Kesehatan RI — <em>Peraturan Menteri Kesehatan No. 2 Tahun 2023 tentang Kesehatan Lingkungan (Standar Baku Mutu Air Minum)</em>.</li>
+        <li>World Health Organization (WHO) — <a href="https://www.who.int/publications/i/item/9789240045064" target="_blank" rel="noopener">Guidelines for Drinking-water Quality</a> (standar pH 6,5–8,5 &amp; karakteristik air demineral).</li>
+        <li>Halodoc — <a href="https://www.halodoc.com/kesehatan/air-alkali" target="_blank" rel="noopener">Penjelasan Medis Air Alkali &amp; Keamanan Konsumsi</a>.</li>
+        <li>Alodokter — <a href="https://www.alodokter.com/perbedaan-air-mineral-dan-air-demineral" target="_blank" rel="noopener">Perbedaan Air Mineral dan Air Demineral serta Manfaatnya</a>.</li>
+        <li>Halodoc — <a href="https://www.halodoc.com/artikel/kopi-bikin-asam-lambung-naik-ini-faktanya" target="_blank" rel="noopener">Kopi dan Mekanisme Naiknya Asam Lambung</a>.</li>
+      </ul>
+    </div>
+
+    <div class="signature">
+      Dibuat oleh <a href="https://instagram.com/illegal.labfish" target="_blank" rel="noopener">@illegal.labfish</a>
+    </div>
+  </div>
+
+  <script>
+    const slider = document.getElementById('phSlider');
+    const water = document.getElementById('water');
+    const phText = document.getElementById('phText');
+    const infoBox = document.getElementById('infoBox');
+    const infoTitle = document.getElementById('infoTitle');
+    const infoDesc = document.getElementById('infoDesc');
+    const infoExamples = document.getElementById('infoExamples');
+
+    function updateUI(val) {
+      const ph = parseFloat(val);
+      phText.textContent = ph.toFixed(1);
+
+      let color = '#22c55e';
+      let title = '';
+      let desc = '';
+      let examples = '';
+
+      if (ph < 3.5) {
+        color = '#ef4444';
+        title = 'Asam Kuat (pH 1,0–3,0)';
+        desc = 'Konsentrasi ion H⁺ sangat tinggi dan bersifat korosif. Dapat menyebabkan demineralisasi enamel gigi secara cepat serta iritasi berat pada jaringan mukosa saluran cerna apabila tertelan.';
+        examples = 'Asam lambung (±1,5–2,0), air aki, air perasan lemon/jeruk nipis (±2,0–2,5), cuka makan (±2,5–3,0), minuman bersoda (±2,5–3,0).';
+      } else if (ph < 5.0) {
+        color = '#f97316';
+        title = 'Asam Sedang (pH 3,5–4,5)';
+        desc = 'Memiliki tingkat keasaman yang cukup tinggi namun umumnya masih ditemukan pada bahan pangan tertentu. Konsumsi berulang tanpa bilas air putih berisiko meningkatkan erosi gigi dan memicu ketidaknyamanan lambung sensitif.';
+        examples = 'Jus jeruk/tomat (±3,5–4,0), yoghurt, anggur/wine, bir, dan air hujan asam.';
+      } else if (ph < 6.5) {
+        color = '#eab308';
+        title = 'Asam Lemah (pH 5,0–6,0)';
+        desc = 'Konsentrasi ion H⁺ sedikit lebih tinggi daripada ion OH⁻. Umumnya dapat ditoleransi tubuh dalam konsumsi wajar, meski sebagian minuman di rentang ini memiliki senyawa aktif lain (seperti kafein) yang memengaruhi lambung.';
+        examples = 'Kopi hitam (±5,0), air hujan alami (±5,6), teh hijau/hitam ringan, air demineral yang terpapar udara (±6,0), susu segar (±6,5).';
+      } else if (ph <= 7.5) {
+        color = '#22c55e';
+        title = 'Netral (pH 6,5–7,5)';
+        desc = 'Konsentrasi ion hidrogen (H⁺) dan ion hidroksida (OH⁻) berada dalam kesetimbangan. Rentang ini paling ideal dan memenuhi baku mutu air minum untuk konsumsi harian.';
+        examples = 'Air minum kemasan standar, air PDAM/sumur bersih, air suling murni (pH 7,0), serta rentang pH darah manusia (7,35–7,45).';
+      } else if (ph <= 9.5) {
+        color = '#3b82f6';
+        title = 'Basa Lemah / Alkali (pH 8,0–9,5)';
+        desc = 'Didominasi oleh ion OH⁻ dan mineral terlarut bersifat basa seperti kalsium dan magnesium. Kisaran hingga pH 8,5 masih memenuhi standar air minum dan aman bagi ginjal normal, namun kurang cocok untuk pasien gagal ginjal berat.';
+        examples = 'Air laut (±8,1), air mineral alkali (pH 8,5), larutan soda kue/baking soda (±8,5–9,0).';
+      } else {
+        color = '#8b5cf6';
+        title = 'Basa Kuat (pH 10,0–14,0)';
+        desc = 'Konsentrasi ion OH⁻ sangat tinggi dan bersifat kaustik. Paparan langsung dapat merusak lapisan lipid pelindung kulit serta menimbulkan luka bakar kimia pada jaringan organ dalam.';
+        examples = 'Sabun cair/detergen (±10,0), larutan amonia (±11,0), cairan pemutih pakaian (±12,0–13,0), pembersih saluran pipa/soda api (±14,0).';
+      }
+
+      water.style.background = color;
+      infoBox.style.borderLeftColor = color;
+      infoTitle.textContent = title;
+      infoDesc.textContent = desc;
+      infoExamples.innerHTML = '<strong>Contoh:</strong> ' + examples;
+    }
+
+    function setPH(val) {
+      slider.value = val;
+      updateUI(val);
+    }
+
+    slider.addEventListener('input', (e) => updateUI(e.target.value));
+    updateUI(slider.value);
+  </script>
+</body>
+</html>
